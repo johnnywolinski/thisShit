@@ -18,32 +18,40 @@ macro bigAssNumber name, value {
 }
 
 macro __load_to_rax op {
-    if defined op#_type
-        if op#_type = SMALL
-            movsxd  rax, dword [op]
-        else if op#_type = BIG
-            mov     rax, [op]
-        else if op#_type = CHAR
-            display 'addThisShit: first arg is CHAR (not allowed)',13,10
-            err
-        end if
-    else
+    if op eqtype 0
         mov     rax, op
+    else
+        if defined op#_type
+            if op#_type = SMALL
+                movsxd  rax, dword [op]
+            else if op#_type = BIG
+                mov     rax, [op]
+            else if op#_type = CHAR
+                display 'addThisShit: first arg is CHAR (not allowed)',13,10
+                err
+            end if
+        else
+            mov     rax, op
+        end if
     end if
 }
 
 macro __load_to_rbx op {
-    if defined op#_type
-        if op#_type = SMALL
-            movsxd  rbx, dword [op]
-        else if op#_type = BIG
-            mov     rbx, [op]
-        else if op#_type = CHAR
-            display 'addThisShit: second arg is CHAR (not allowed)',13,10
-            err
-        end if
-    else
+    if op eqtype 0
         mov     rbx, op
+    else
+        if defined op#_type
+            if op#_type = SMALL
+                movsxd  rbx, dword [op]
+            else if op#_type = BIG
+                mov     rbx, [op]
+            else if op#_type = CHAR
+                display 'addThisShit: second arg is CHAR (not allowed)',13,10
+                err
+            end if
+        else
+            mov     rbx, op
+        end if
     end if
 }
 
@@ -67,13 +75,11 @@ start:
     FINISH
 
 section '.data' data readable writeable
-smallA  smallAssNumber -5
-smallB  smallAssNumber 12
-bigA    bigAssNumber   3000000000
+smallAssNumber smallA, -5
+smallAssNumber smallB, 12
+bigAssNumber   bigA, 3000000000
 
 section '.idata' import data readable writeable
 library kernel32, 'kernel32.dll'
 import  kernel32, \
-    ExitProcess,   'ExitProcess', \
-    GetStdHandle,  'GetStdHandle', \
-    WriteFile,     'WriteFile'
+    ExitProcess, 'ExitProcess'
